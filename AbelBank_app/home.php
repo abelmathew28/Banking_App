@@ -1,7 +1,6 @@
 <?php
-
- session_start();
- if (isset($_SESSION['userlogin'])) {
+require_once 'helpers.php';
+require_account($connect);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -72,7 +71,7 @@
     <div class="fixed-header">
       <div class="container">
         <nav>
-			<div class="left">Welcome  <?php echo $_SESSION['userlogin']; ?></div>
+			<div class="left">Welcome  <?php echo e($_SESSION['userlogin']); ?></div>
           <a href="home.php">Home</a>
           <a href="account_to_account.php">Quick Banking</a>
           <a href="#">Bank Details</a>
@@ -88,7 +87,7 @@
     <div class="container">
       <h1>
         Welcome
-        <?php echo $_SESSION['userlogin']; ?>
+        <?php echo e($_SESSION['userlogin']); ?>
       </h1>
     </div>
     <div class="fixed-footer">
@@ -97,9 +96,3 @@
     </div>
   </body>
 </html>
-<?php
- }
- else{
- 	header("Location: index.php");
- }
-?>

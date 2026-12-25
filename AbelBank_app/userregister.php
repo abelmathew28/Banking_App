@@ -1,10 +1,11 @@
-
+<?php
+require_once 'helpers.php';
+$result = $connect->query("SELECT * FROM security_question");
+?>
 <html>
    
-   <head><link href="//maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
-<script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
-      <title>Login Page</title>
+   <head><link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+      <title>User Registration</title>
            <script type = "text/javascript">
    <!--
       // Form validation code will come here.
@@ -87,6 +88,11 @@
             document.myForm.cpassword.focus() ;
             return false;
          }
+     else if (password.length < 8) {
+            alert("Your password must be at least 8 characters long");
+            document.myForm.password.focus() ;
+            return false;
+         }
      else if (password != cpassword) { 
             alert("Password and  conform Password doesnt match ");
             document.myForm.cpassword.focus() ;
@@ -100,40 +106,6 @@
    //-->
 </script>
 </head>
-<?php 
-
-require_once 'db_connect.php'; 
-$sql = "SELECT * FROM security_question";
-$result = $connect->query($sql);
-
-        
-
-if($_POST) {
-
-  $fname = $_POST['fname'];
-  $lname = $_POST['lname'];
-  $Address1 = $_POST['Address1'];
-  $Address2 = $_POST['Address2'];
-  $state = $_POST['state'];
-  $zipcode = $_POST['zipcode'];
-  $account_type = $_POST['account_type'];
-  $security_question = $_POST['security_questions'];
-  $answer = $_POST['answer'];
-  $phone = $_POST['phone'];
-  $username = $_POST['username'];
-  $password = $_POST['password'];
-?>
-<div>
-  <h4>User Register Details</h4>
-
-  First Name: <?php echo $fname; ?> <br>
-    Last Name: <?php echo $lname; ?> <br>
-
-  Username: <?php echo $username; ?>
-</div>
-<?php 
-}
-?>
       <style type = "text/css">
 
       .fixed-header,
@@ -315,6 +287,7 @@ if($_POST) {
   <h4>User Registration Page</h4>
 
   <form action="registerAction.php"  name = "myForm" onsubmit = "return(validate());" method="post">
+    <?php echo csrf_field(); ?>
     <div>
       <div class="inputdata">
         <p>  First Name: 
@@ -357,7 +330,7 @@ if($_POST) {
          
          <?php while($row = $result->fetch_assoc()) { ?>
          
-        <option value="<?php echo$row['ID'];?>"> <?php echo$row['security_question'];?>
+        <option value="<?php echo e($row['ID']);?>"> <?php echo e($row['security_question']);?>
 
         </option>
 

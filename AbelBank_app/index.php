@@ -1,28 +1,28 @@
-<?php require_once 'db_connect.php'; 
- session_start();
-if($_POST) {
+<?php
+require_once 'helpers.php';
 
-	$username = $_POST['username'];
-	$password = $_POST['password'];
-$sql = "SELECT id FROM login WHERE username = '$username' and passcode = '$password'";
-$result = $connect->query($sql);
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	$username = post('username');
+	$password = isset($_POST['password']) && is_string($_POST['password']) ? $_POST['password'] : '';
+	$user = db_row($connect, "SELECT id, username, passcode FROM login WHERE username = ? AND status = 'active'", [$username]);
 
-if($result->num_rows > 0) {
-
-		//session_register("username");
-         $_SESSION['userlogin'] = $username;
-         
-         header("location: home.php");
-      }else {
-         $error = "Your Login Name or Password is invalid";
-      }
+	if (!csrf_valid()) {
+		$error = "Your form has expired. Please try again.";
+	} elseif ($user && password_verify($password, $user['passcode'])) {
+		session_regenerate_id(true);
+		unset($_SESSION['csrf']);
+		$_SESSION['login_id'] = $user['id'];
+		$_SESSION['userlogin'] = $user['username'];
+		redirect('home.php');
+	} else {
+		$error = "Your Login Name or Password is invalid";
+	}
 }
 ?>
 <html>
    
-   <head><link href="//maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
-<script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
+   <head><link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
       <title>Login Page</title>
       
       <style type = "text/css">
@@ -179,6 +179,7 @@ if($result->num_rows > 0) {
          <div class="col-md-6 col-sm-12">
             <div class="login-form">
                <form method="POST" action="">
+                  <?php echo csrf_field(); ?>
                   <div class="form-group">
                      <label>User Name</label>
                      <input type="text" name="username" class="form-control" placeholder="User Name">
@@ -190,7 +191,7 @@ if($result->num_rows > 0) {
                 
                   <button type="submit" class="btn btn-black">Login</button>
                </form>
-               <div style="font-size:11px; color:#cc0000; margin-top:10px"><?php echo $error; ?></div>
+               <div style="font-size:11px; color:#cc0000; margin-top:10px"><?php echo e($error); ?></div>
                <div style="font-size:14px; color:#cc0000; margin-top:10px">
 				 <p><a href="#">Forgot your password?</a> &nbsp;	Don't have an account?<a href="userregister.php">Sign Up</a></p>
 				</div>
